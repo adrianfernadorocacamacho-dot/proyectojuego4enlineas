@@ -24,9 +24,8 @@ from models.ml_agent import MLAgent  # noqa: E402
 
 app: Flask = Flask(__name__)
 
-# Agentes correspondientes a los 3 modos de juego
-minimax_agent: MinimaxAgent = MinimaxAgent(usar_poda=False)
-alphabeta_agent: MinimaxAgent = MinimaxAgent(usar_poda=True)
+# Agentes de Inteligencia Artificial
+minimax_agent: MinimaxAgent = MinimaxAgent()
 ml_agent: MLAgent = MLAgent()
 
 
@@ -65,6 +64,7 @@ def minimax_move() -> Response:
     t0 = time.time()
     best_col, nodes = minimax_agent.get_best_move(board, depth=3)
     elapsed_ms = round((time.time() - t0) * 1000, 2)
+    tree_info = minimax_agent.get_tree_info(best_col, board=list(board))
 
     win = False
     draw = False
@@ -88,42 +88,30 @@ def minimax_move() -> Response:
         "draw": draw,
         "time_ms": elapsed_ms,
         "nodes": nodes,
+        "tree_data": tree_info,
     })
 
 
-@app.route("/api/alphabeta-move", methods=["POST"])
-def alphabeta_move() -> Response:
-    """Modo 2: Minimax con Poda Alfa-Beta (Desafío Extendido opcional)."""
+@app.route("/api/tree-data", methods=["POST"])
+def get_tree_data() -> Response:
+    """Evalúa el estado del tablero con Minimax y retorna el ArbolBinario completo."""
     data: Dict[str, Any] = request.get_json(force=True) or {}
     board: List[int] = data.get("board", [])
+    if not board or len(board) != 36:
+        board = GameModel.get_initial_board()
 
     t0 = time.time()
-    col, nodes = alphabeta_agent.get_best_move(board, depth=3)
+    best_col, nodes = minimax_agent.get_best_move(list(board), depth=3)
     elapsed_ms = round((time.time() - t0) * 1000, 2)
-
-    win = False
-    draw = False
-
-    if col is not None:
-        GameModel.drop_piece(board, col, 2)
-        win = GameModel.check_win(board, 2)
-        draw = GameModel.is_draw(board)
-    else:
-        draw = True
-
-    print(
-        f"[DEBUG PODA ALFA-BETA] Modo 2 (Alfa-Beta): {nodes} estados "
-        f"en {elapsed_ms} ms -> Decisión: Columna {col}"
-    )
+    tree_info = minimax_agent.get_tree_info(best_col, board=list(board))
 
     return jsonify({
-        "board": board,
-        "col": col,
-        "win": win,
-        "draw": draw,
-        "time_ms": elapsed_ms,
+        "col": best_col,
         "nodes": nodes,
+        "time_ms": elapsed_ms,
+        "tree_data": tree_info,
     })
+
 
 
 @app.route("/api/ml-move", methods=["POST"])

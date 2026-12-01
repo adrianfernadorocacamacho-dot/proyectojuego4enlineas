@@ -28,9 +28,10 @@ body {
 }
 
 .container {
-    max-width: 900px;
+    max-width: 1300px;
     width: 100%;
 }
+
 
 header {
     text-align: center;
@@ -286,5 +287,426 @@ select {
     display: block;
     margin-top: 0.5rem;
 }
+
+/* ==========================================================
+   LADO DERECHO: VISUALIZADOR DEL ÁRBOL BINARIO EN TIEMPO REAL
+   ========================================================== */
+.tree-section {
+    background-color: var(--panel-bg);
+    border: 1px solid #334155;
+    border-radius: 14px;
+    padding: 1.5rem;
+    flex: 1 1 520px;
+    max-width: 650px;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.tree-header {
+    border-bottom: 1px solid #334155;
+    padding-bottom: 0.75rem;
+}
+
+.tree-title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.tree-title-row h3 {
+    font-size: 1.25rem;
+    color: #60a5fa;
+    margin: 0;
+}
+
+.live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: #10b981;
+    background: rgba(16, 185, 129, 0.15);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+}
+
+.pulse-dot {
+    width: 8px;
+    height: 8px;
+    background-color: #10b981;
+    border-radius: 50%;
+    animation: pulse-green 1.8s infinite;
+}
+
+@keyframes pulse-green {
+    0% { transform: scale(0.9); opacity: 1; }
+    50% { transform: scale(1.3); opacity: 0.5; }
+    100% { transform: scale(0.9); opacity: 1; }
+}
+
+.tree-desc {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+    margin-top: 0.35rem;
+}
+
+.tree-desc code {
+    background: rgba(0, 0, 0, 0.3);
+    padding: 0.1rem 0.35rem;
+    border-radius: 4px;
+    color: #38bdf8;
+    font-family: 'Consolas', monospace;
+}
+
+.best-move-banner {
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.15), rgba(16, 185, 129, 0.15));
+    border: 1px solid rgba(59, 130, 246, 0.3);
+    border-radius: 8px;
+    padding: 0.65rem 1rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.best-move-label {
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+}
+
+.best-move-val {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #34d399;
+    text-shadow: 0 0 8px rgba(52, 211, 153, 0.4);
+}
+
+.tree-stats-bar {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tree-stat-pill {
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid #334155;
+    padding: 0.35rem 0.75rem;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    display: flex;
+    gap: 0.35rem;
+}
+
+.ts-label {
+    color: var(--text-secondary);
+}
+
+.ts-val {
+    color: #60a5fa;
+    font-weight: 700;
+}
+
+/* ==========================================================
+   BARRA DE CONTROLES DEL ÁRBOL MINIMAX (Toolbar)
+   ========================================================== */
+.tree-toolbar {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+    flex-wrap: wrap;
+}
+
+.tb-item {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    font-size: 0.8rem;
+}
+
+.tb-label {
+    color: var(--text-secondary);
+    font-weight: 600;
+}
+
+.tb-val {
+    color: #38bdf8;
+    font-weight: 700;
+    min-width: 35px;
+}
+
+.btn-tb {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: #f8fafc;
+    padding: 0.2rem 0.55rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-tb:hover {
+    background: #334155;
+    border-color: #60a5fa;
+}
+
+.tb-view-toggle {
+    margin-left: auto;
+}
+
+.btn-view {
+    background: #1e293b;
+    border: 1px solid #475569;
+    color: var(--text-secondary);
+    padding: 0.25rem 0.65rem;
+    border-radius: 5px;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: all 0.15s ease;
+}
+
+.btn-view.active {
+    background: #2563eb;
+    border-color: #3b82f6;
+    color: white;
+    font-weight: 600;
+}
+
+/* ==========================================================
+   VIEWPORT DEL ÁRBOL DE JUEGO MINIMAX (PAN & ZOOM)
+   ========================================================== */
+.game-tree-viewport {
+    position: relative;
+    width: 100%;
+    height: 420px;
+    background: #0b1120;
+    border: 1px solid #334155;
+    border-radius: 10px;
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+}
+
+.game-tree-viewport:active {
+    cursor: grabbing;
+}
+
+/* Indicadores de Nivel MAX / MIN en el margen izquierdo */
+.level-indicators {
+    position: absolute;
+    left: 12px;
+    top: 0;
+    bottom: 0;
+    width: 45px;
+    pointer-events: none;
+    z-index: 10;
+}
+
+.level-tag {
+    position: absolute;
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 4px;
+    letter-spacing: 0.5px;
+}
+
+.level-max {
+    color: #38bdf8;
+    background: rgba(56, 189, 248, 0.15);
+    border: 1px solid rgba(56, 189, 248, 0.4);
+}
+
+.level-min {
+    color: #f87171;
+    background: rgba(248, 113, 113, 0.15);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+}
+
+.game-tree-svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+}
+
+/* Estilos de los Mini Tableros 6x6 dentro del SVG */
+.mini-board-group {
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.mini-board-group:hover {
+    filter: brightness(1.15);
+}
+
+.mini-board-rect {
+    fill: #1e3a8a;
+    stroke: #2563eb;
+    stroke-width: 1.5px;
+    rx: 5px;
+    ry: 5px;
+}
+
+.mini-board-group.is-best .mini-board-rect {
+    stroke: #f59e0b;
+    stroke-width: 3.5px;
+    filter: drop-shadow(0 0 8px rgba(245, 158, 11, 0.7));
+}
+
+.badge-plus {
+    fill: #10b981;
+}
+
+.badge-minus {
+    fill: #ef4444;
+}
+
+.badge-equal {
+    fill: #64748b;
+}
+
+.tree-edge-line {
+    stroke: #475569;
+    stroke-width: 1.8px;
+    transition: stroke 0.2s;
+}
+
+.tree-edge-line.is-best {
+    stroke: #f59e0b;
+    stroke-width: 2.8px;
+    filter: drop-shadow(0 0 4px rgba(245, 158, 11, 0.6));
+}
+
+.drag-hint {
+    margin-left: auto;
+    color: #94a3b8;
+    font-style: italic;
+    font-size: 0.7rem;
+}
+
+.leg-best-border {
+    background-color: #f59e0b;
+    border: 1px solid #fef08a;
+}
+
+.leg-plus {
+    background-color: #10b981;
+}
+
+.leg-minus {
+    background-color: #ef4444;
+}
+
+.tree-legend {
+    display: flex;
+    gap: 1rem;
+    margin-top: 0.2rem;
+    font-size: 0.72rem;
+    color: var(--text-secondary);
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.leg-color {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    margin-right: 0.25rem;
+    vertical-align: middle;
+}
+
+.moves-container {
+    background: rgba(0, 0, 0, 0.2);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+.moves-header h4 {
+    font-size: 0.85rem;
+    color: #94a3b8;
+    margin-bottom: 0.5rem;
+}
+
+.moves-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(82px, 1fr));
+    gap: 0.5rem;
+}
+
+.move-card {
+    background: #0f172a;
+    border: 1px solid #334155;
+    border-radius: 6px;
+    padding: 0.4rem 0.5rem;
+    text-align: center;
+    transition: transform 0.15s, border-color 0.15s;
+}
+
+.move-card.is-best {
+    border-color: #10b981;
+    background: rgba(16, 185, 129, 0.1);
+    box-shadow: 0 0 6px rgba(16, 185, 129, 0.3);
+}
+
+.mc-col {
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #f8fafc;
+}
+
+.mc-score {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: #38bdf8;
+    margin-top: 0.15rem;
+}
+
+.move-card.is-best .mc-score {
+    color: #34d399;
+}
+
+.traversals-container {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    background: rgba(0, 0, 0, 0.25);
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+}
+
+.traversal-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.tr-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+}
+
+.tr-tags {
+    font-family: 'Consolas', monospace;
+    font-size: 0.8rem;
+    color: #cbd5e1;
+    word-break: break-all;
+}
+
+
 
 

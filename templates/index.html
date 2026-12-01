@@ -15,18 +15,18 @@
             <p>Arquitectura MVC | Minimax con Backtracking | DecisionTreeClassifier</p>
         </header>
 
-        <!-- Controles y Selección de los 3 Modos de Juego (Criterio 10% UX) -->
+        <!-- Controles y Selección de Modos de Juego -->
         <div class="controls">
             <select id="mode-select">
-                <option value="minimax">1. Humano vs Minimax (Fuerza Bruta & Backtracking)</option>
-                <option value="alphabeta">2. Humano vs Minimax (Poda Alfa-Beta - Optimizado)</option>
+                <option value="pvp">1. Humano vs Humano (2 Jugadores)</option>
+                <option value="minimax" selected>2. Humano vs Minimax (Backtracking)</option>
                 <option value="ml">3. Humano vs Machine Learning (DecisionTreeClassifier)</option>
             </select>
             <button id="reset-btn" class="btn">Reiniciar Partida</button>
             <button id="benchmark-btn" class="btn btn-secondary">Ejecutar Benchmark</button>
         </div>
 
-        <!-- Barra elegante de visualización de métricas en tiempo real (Criterio 10% UX) -->
+        <!-- Barra elegante de visualización de métricas en tiempo real -->
         <div class="metrics-bar">
             <div class="metric-item">
                 <span class="m-label">Tiempo IA:</span>
@@ -43,16 +43,85 @@
         </div>
 
         <div class="main-content">
-            <div class="board-container">
-                <div id="board" class="board">
-                    <!-- 36 celdas generadas dinámicamente -->
+            <!-- LADO IZQUIERDO: Tablero 6x6 y Estado -->
+            <div class="board-section">
+                <div class="board-container">
+                    <div id="board" class="board">
+                        <!-- 36 celdas generadas dinámicamente -->
+                    </div>
+                    <div id="status-message" class="status-message">Tu turno (Rojo)</div>
                 </div>
-                <div id="status-message" class="status-message">Tu turno (Rojo)</div>
+            </div>
+
+            <!-- LADO DERECHO: Visualizador del Árbol de Juego Minimax (Game Tree 6x6) -->
+            <div class="tree-section" id="tree-section">
+                <div class="tree-header">
+                    <div class="tree-title-row">
+                        <h3>🌳 Árbol de Juego Minimax <i>(Game Tree 6x6)</i></h3>
+                        <span class="live-badge"><span class="pulse-dot"></span> En tiempo real</span>
+                    </div>
+                    <p class="tree-desc">Visualizador jerárquico de estados con mini-tableros 6x6 y niveles MAX / MIN</p>
+                </div>
+
+                <!-- Barra de controles estilo visualizador de Minimax (Zoom, Nodos, Centrar) -->
+                <div class="tree-toolbar">
+                    <div class="tb-item">
+                        <span class="tb-label">Zoom:</span>
+                        <span id="zoom-val" class="tb-val">100%</span>
+                        <button id="zoom-out-btn" class="btn-tb" title="Alejar">-</button>
+                        <button id="zoom-in-btn" class="btn-tb" title="Acercar">+</button>
+                        <button id="zoom-reset-btn" class="btn-tb" title="Centrar Árbol">⟲ Centrar</button>
+                    </div>
+                    <div class="tb-item">
+                        <span class="tb-label">Nodos:</span>
+                        <span id="game-nodes-count" class="tb-val">--</span>
+                    </div>
+                    <div class="tb-item tb-view-toggle">
+                        <span class="tb-label">Vista:</span>
+                        <button id="view-optimal-btn" class="btn-view active" title="Ver camino de la mejor jugada">Rama Óptima</button>
+                        <button id="view-full-btn" class="btn-view" title="Ver todas las ramificaciones">Árbol Completo</button>
+                    </div>
+                </div>
+
+                <!-- Lienzo gráfico interactivo con Pan & Zoom y niveles MAX/MIN -->
+                <div class="game-tree-viewport" id="tree-viewport">
+                    <!-- SVG del Árbol con soporte de Pan y Zoom -->
+                    <svg id="tree-svg" class="game-tree-svg"></svg>
+                </div>
+
+                <div class="tree-legend">
+                    <span><span class="leg-color leg-best-border"></span> Cuadro Dorado: Mejor Jugada Elegida</span>
+                    <span><span class="leg-color leg-plus"></span> (+) Ventaja IA</span>
+                    <span><span class="leg-color leg-minus"></span> (-) Ventaja Rival</span>
+                    <span class="drag-hint">💡 Arrastra para mover | Rueda del ratón para zoom</span>
+                </div>
+
+                <!-- Tarjetas de las posibles jugadas candidatas -->
+                <div class="moves-container">
+                    <div class="moves-header">
+                        <h4>Posibles Jugadas Evaluadas:</h4>
+                    </div>
+                    <div id="moves-grid" class="moves-grid">
+                        <!-- Generado dinámicamente -->
+                    </div>
+                </div>
+
+                <!-- Recorridos del Árbol Binario de Búsqueda -->
+                <div class="traversals-container">
+                    <div class="traversal-item">
+                        <span class="tr-label">In-Orden (orden ascendente de puntaje):</span>
+                        <div id="tree-inorder" class="tr-tags">--</div>
+                    </div>
+                    <div class="traversal-item">
+                        <span class="tr-label">Amplitud (por niveles):</span>
+                        <div id="tree-breadth" class="tr-tags">--</div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
 
-    <!-- Modal: Resultados del Benchmark Comparativo (Criterio 10% Reporte) -->
+    <!-- Modal: Resultados del Benchmark Comparativo -->
     <div id="benchmark-modal" class="modal hidden">
         <div class="modal-content">
             <div class="modal-header">
@@ -65,13 +134,7 @@
                     <h4>Minimax Tradicional</h4>
                     <p>Tiempo: <b id="bm-mm-time">-</b> ms</p>
                     <p>Nodos promedio: <b id="bm-mm-nodes">-</b></p>
-                    <small>Complejidad exponencial $O(b^d)$</small>
-                </div>
-                <div class="bm-card">
-                    <h4>Poda Alfa-Beta</h4>
-                    <p>Tiempo: <b id="bm-ab-time">-</b> ms</p>
-                    <p>Nodos promedio: <b id="bm-ab-nodes">-</b></p>
-                    <small>Complejidad podada $O(b^{d/2})$</small>
+                    <small>Complejidad exhaustiva con Backtracking</small>
                 </div>
                 <div class="bm-card">
                     <h4>DecisionTreeClassifier</h4>

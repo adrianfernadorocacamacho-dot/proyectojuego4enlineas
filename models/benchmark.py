@@ -11,15 +11,24 @@ import random
 import time
 from typing import Any, Dict, List
 
-from .game_model import GameModel
-from .minimax_agent import MinimaxAgent
-from .ml_agent import MLAgent
+try:
+    from .game_model import GameModel
+    from .minimax_agent import MinimaxAgent
+    from .ml_agent import MLAgent
+except ImportError:
+    import sys
+    import os
+    sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    from models.game_model import GameModel
+    from models.minimax_agent import MinimaxAgent
+    from models.ml_agent import MLAgent
+
 
 
 def run_benchmark(num_states: int = 30) -> Dict[str, Any]:
     """
-    Ejecuta un benchmark comparando Minimax Tradicional,
-    Minimax con Poda Alfa-Beta y el Árbol de Decisión (Machine Learning).
+    Ejecuta un benchmark comparando Minimax Tradicional
+    y el Árbol de Decisión (Machine Learning).
 
     Args:
         num_states (int, optional): Número de tableros de prueba.
@@ -27,8 +36,7 @@ def run_benchmark(num_states: int = 30) -> Dict[str, Any]:
     Returns:
         Dict[str, Any]: Diccionario con métricas agregadas de rendimiento.
     """
-    agente_mm = MinimaxAgent(usar_poda=False)
-    agente_ab = MinimaxAgent(usar_poda=True)
+    agente_mm = MinimaxAgent()
     agente_ml = MLAgent()
 
     # Generar tableros válidos de prueba
@@ -63,15 +71,7 @@ def run_benchmark(num_states: int = 30) -> Dict[str, Any]:
         nodes_mm += n
     time_mm = (time.time() - t0) * 1000
 
-    # 2. Medición Minimax con Poda Alfa-Beta
-    t0 = time.time()
-    nodes_ab = 0
-    for state in test_states:
-        _, n = agente_ab.get_best_move(list(state), depth=3)
-        nodes_ab += n
-    time_ab = (time.time() - t0) * 1000
-
-    # 3. Medición Árbol de Decisión (ML)
+    # 2. Medición Árbol de Decisión (ML)
     t0 = time.time()
     for state in test_states:
         agente_ml.get_move(list(state))
@@ -80,9 +80,23 @@ def run_benchmark(num_states: int = 30) -> Dict[str, Any]:
     return {
         "minimax_time_ms": round(time_mm, 2),
         "minimax_avg_nodes": round(nodes_mm / total, 1),
-        "alphabeta_time_ms": round(time_ab, 2),
-        "alphabeta_avg_nodes": round(nodes_ab / total, 1),
         "ml_time_ms": round(time_ml, 2),
         "ml_avg_nodes": 1.0,
         "total_states": total,
     }
+
+
+if __name__ == "__main__":
+    print("=" * 60)
+    print("  EJECUTANDO BENCHMARK COMPARATIVO (MINIMAX VS MACHINE LEARNING)")
+    print("=" * 60)
+    resultados = run_benchmark(num_states=15)
+    print("\nResultados obtenidos:")
+    print(f"  • Minimax Tradicional:")
+    print(f"      - Tiempo total: {resultados['minimax_time_ms']} ms")
+    print(f"      - Nodos promedio evaluados: {resultados['minimax_avg_nodes']}")
+    print(f"  • DecisionTreeClassifier (Machine Learning):")
+    print(f"      - Tiempo total: {resultados['ml_time_ms']} ms")
+    print(f"      - Complejidad de inferencia: O(1)")
+    print("=" * 60)
+
